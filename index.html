@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAWIA GUIDE - تسجيل الدخول</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* التنسيق العام */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(180deg, #000428 0%, #004e92 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            background-image: url('bbbbb.png'); /* تأكدي من وجود الصورة في نفس المجلد */
+            background-size: cover;
+            background-attachment: fixed;
+        }
+        body::before {
+            content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 4, 40, 0.65); z-index: 0;
+        }
+
+        /* حاوية النموذج */
+        .container {
+            background: rgba(10, 14, 39, 0.85); backdrop-filter: blur(10px);
+            border-radius: 30px; padding: 45px 40px; max-width: 450px; width: 100%;
+            text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative; z-index: 1; animation: fadeInUp 0.6s ease-out;
+        }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* الشعار والاسم */
+        .logo-container { width: 120px; height: 120px; margin: 0 auto 15px; }
+        .logo-image { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4)); }
+        .brand-name { color: #60a5fa; font-size: 28px; font-weight: 700; margin-bottom: 5px; }
+        .tagline { color: #ffffff; font-size: 14px; margin-bottom: 25px; opacity: 0.9; }
+
+        /* التبويبات */
+        .tabs { display: flex; background: rgba(255,255,255,0.08); border-radius: 12px; padding: 4px; margin-bottom: 25px; gap: 4px; }
+        .tab-btn { flex: 1; padding: 10px; border: none; border-radius: 10px; background: transparent; color: rgba(255,255,255,0.6); font-family: 'Cairo'; cursor: pointer; transition: 0.3s; }
+        .tab-btn.active { background: #2563eb; color: white; }
+
+        /* النماذج */
+        .form-panel { display: none; }
+        .form-panel.active { display: block; }
+        .form-group { margin-bottom: 16px; text-align: right; }
+        .form-label { display: block; color: white; font-size: 14px; margin-bottom: 8px; }
+        .input-wrapper { position: relative; }
+        .form-input { width: 100%; padding: 12px 45px 12px 45px; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.2); border-radius: 12px; color: white; text-align: right; font-family: 'Cairo'; font-size: 14px; }
+        .input-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); opacity: 0.6; }
+        
+        /* زر العين */
+        .toggle-password { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; opacity: 0.6; font-size: 18px; user-select: none; transition: 0.2s; }
+        .toggle-password:hover { opacity: 1; }
+
+        /* الأزرار */
+        .action-btn { width: 100%; background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); color: white; border: none; padding: 14px; font-size: 16px; font-weight: 700; border-radius: 12px; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        .action-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(37,99,235,0.4); }
+
+        /* التنبيهات */
+        .alert { padding: 12px; border-radius: 10px; font-size: 14px; margin-bottom: 15px; display: none; }
+        .alert.show { display: block; }
+        .alert-error { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid #ef4444; }
+        .alert-success { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid #22c55e; }
+
+        /* مؤشر التحميل */
+        .spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="logo-section">
+            <div class="logo-container">
+                <img src="imp.jpeg" alt="Logo" class="logo-image">
+            </div>
+            <h1 class="brand-name">NAWIA GUIDE</h1>
+            <p class="tagline">Your Smart AI Assistant</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('login')">دخول</button>
+            <button class="tab-btn" onclick="switchTab('register')">حساب جديد</button>
+            <button class="tab-btn" onclick="switchTab('nameonly')">دخول سريع</button>
+        </div>
+
+        <div class="alert alert-error" id="alertError"></div>
+        <div class="alert alert-success" id="alertSuccess"></div>
+
+        <div class="form-panel active" id="loginPanel">
+            <div class="form-group">
+                <label class="form-label">البريد الإلكتروني</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">📧</span>
+                    <input type="email" id="loginEmail" class="form-input" placeholder="example@email.com">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">كلمة المرور</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">🔒</span>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="أدخل كلمة المرور">
+                    <span class="toggle-password" onclick="togglePass('loginPassword', this)">👁️</span>
+                </div>
+            </div>
+            <button class="action-btn" id="loginBtn" onclick="handleLogin()">دخول ←</button>
+        </div>
+
+        <div class="form-panel" id="registerPanel">
+            <div class="form-group">
+                <label class="form-label">الاسم</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">👤</span>
+                    <input type="text" id="registerName" class="form-input" placeholder="أدخل اسمك">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">البريد الإلكتروني</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">📧</span>
+                    <input type="email" id="registerEmail" class="form-input" placeholder="example@email.com">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">كلمة المرور</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">🔒</span>
+                    <input type="password" id="registerPassword" class="form-input" placeholder="٨ أحرف على الأقل">
+                    <span class="toggle-password" onclick="togglePass('registerPassword', this)">👁️</span>
+                </div>
+            </div>
+            <button class="action-btn" id="registerBtn" onclick="handleRegister()">إنشاء حساب ✨</button>
+        </div>
+
+        <div class="form-panel" id="nameonlyPanel">
+            <div class="form-group">
+                <label class="form-label">اسم المستخدم</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">👤</span>
+                    <input type="text" id="nameOnlyInput" class="form-input" placeholder="أدخل اسمك فقط...">
+                </div>
+            </div>
+            <button class="action-btn" id="nameOnlyBtn" onclick="handleNameOnlyLogin()">دخول سريع ←</button>
+        </div>
+
+        <p style="color:rgba(255,255,255,0.5); font-size: 12px; margin-top: 20px;">بياناتك آمنة ومحمية بالكامل 🔒</p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <script>
+        // إعدادات Supabase الخاصة بكِ
+        const SUPABASE_URL = 'https://atdwtbebiqfsefxlxoof.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_F1P7qrsQbVFQAzmp3pw7rg_vDdwphWD'; 
+
+        const { createClient } = supabase;
+        const _supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const CHAT_PAGE = 'index2.html'; // الصفحة التي يتم التحويل إليها
+
+        // وظيفة إظهار وإخفاء الباسورد
+        function togglePass(inputId, iconEl) {
+            const passwordInput = document.getElementById(inputId);
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                iconEl.textContent = "🙈";
+            } else {
+                passwordInput.type = "password";
+                iconEl.textContent = "👁️";
+            }
+        }
+
+        // تبديل التبويبات
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', (tab === 'login' && i === 0) || (tab === 'register' && i === 1) || (tab === 'nameonly' && i === 2));
+            });
+            document.getElementById('loginPanel').classList.toggle('active', tab === 'login');
+            document.getElementById('registerPanel').classList.toggle('active', tab === 'register');
+            document.getElementById('nameonlyPanel').classList.toggle('active', tab === 'nameonly');
+            hideAlerts();
+        }
+
+        // وظائف التنبيهات والتحميل
+        function showError(msg) { hideAlerts(); const el = document.getElementById('alertError'); el.textContent = msg; el.classList.add('show'); }
+        function showSuccess(msg) { hideAlerts(); const el = document.getElementById('alertSuccess'); el.textContent = msg; el.classList.add('show'); }
+        function hideAlerts() { document.getElementById('alertError').classList.remove('show'); document.getElementById('alertSuccess').classList.remove('show'); }
+
+        function setLoading(btnId, loading, text) {
+            const btn = document.getElementById(btnId);
+            btn.disabled = loading;
+            btn.innerHTML = loading ? `<span class="spinner"></span>` : text;
+        }
+
+        // تنفيذ تسجيل الدخول
+        async function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) return showError('يرجى إدخال البريد وكلمة المرور');
+            setLoading('loginBtn', true, '');
+
+            const { data, error } = await _supabase.auth.signInWithPassword({ email, password });
+
+            if (error) {
+                setLoading('loginBtn', false, 'دخول ←');
+                return showError('خطأ: ' + error.message);
+            }
+            saveUserAndRedirect(data.user);
+        }
+
+        // تنفيذ إنشاء حساب
+        async function handleRegister() {
+            const name = document.getElementById('registerName').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value;
+
+            if (!name || !email || !password) return showError('يرجى إكمال جميع الخانات');
+            if (password.length < 6) return showError('كلمة المرور قصيرة جداً');
+
+            setLoading('registerBtn', true, '');
+
+            const { data, error } = await _supabase.auth.signUp({
+                email, password, options: { data: { name: name } }
+            });
+
+            if (error) {
+                setLoading('registerBtn', false, 'إنشاء حساب ✨');
+                return showError(error.message);
+            }
+
+            showSuccess('تم إنشاء الحساب بنجاح!');
+            saveUserAndRedirect(data.user);
+        }
+
+        // دخول سريع بالاسم
+        function handleNameOnlyLogin() {
+            const name = document.getElementById('nameOnlyInput').value.trim();
+            if (!name) return showError('يرجى إدخال اسمك');
+            localStorage.setItem('userName', name);
+            window.location.href = CHAT_PAGE;
+        }
+
+        // حفظ البيانات والتحويل
+        function saveUserAndRedirect(user) {
+            localStorage.setItem('userName', user.user_metadata?.name || user.email);
+            localStorage.setItem('userId', user.id);
+            setTimeout(() => { window.location.href = CHAT_PAGE; }, 1000);
+        }
+    </script>
+</body>
+</html>
